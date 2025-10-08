@@ -1,64 +1,75 @@
-let numberOfSquares=20;
-let squares=[]
-let mouseTrail=[];
+let mouseTrail=[]
 let maxTrailLength=50;
+let squares=[];
+let maxSquares=20;
+let frozen=false;
 
 function setup() {
-  createCanvas(400, 400);
-  ellipseMode(RADIUS)
-  angleMode(RADIANS)
-  
-  
-  while(squares.length<numberOfSquares){
-    let theta=(TWO_PI/numberOfSquares)*squares.length
-    squares.push({
-      x: width/2+100*cos(theta),
-      y:height/2+100*sin(theta),
-      theta:theta,
-      r:100
-    });
-  }
+  createCanvas(windowWidth,windowHeight);
+  resetSquares();
 }
 
 function draw() {
-  background(220);
-  noFill();
-  circle(width/2,height/2,130);
+  background(0);
   
-  mouseTrail.push({
-    x:mouseX,
-    y:mouseY
-  });
-  
-  if(mouseTrail.length>maxTrailLength){
-    mouseTrail.shift();
+  if(!frozen){
+  mouseTrail.push({x:mouseX, y:mouseY});
+    if(mouseTrail.length>maxTrailLength){
+      mouseTrail.shift();
+    }
   }
   
-  stroke(0,100);
-  noFill();
-  beginShape();
-  for(let i=0; i< mouseTrail.length; i++) {
-    vertex(mouseTrail [i].x, mouseTrail[i].y);
-  }
+stroke(255,100);
+noFill();
+beginShape();
+for(let i=0; i<mouseTrail.length; i++){
+  let alpha=map(i,0,mouseTrail.length,0,255);
+  stroke(255,alpha);
+  vertex(mouseTrail[i].x,mouseTrail[i].y);
+}  
   endShape();
   
-  for(let s of squares){
+for(let s of squares){
+  if (!frozen){
     s.x=mouseX + s.r* cos(s.theta);
     s.y=mouseY + s.r* sin(s.theta);
-    
-    
-    push();
-    translate(s.x, s.y);
-    rotate(s.theta);
-    fill(255);
-    noStroke();
-    circle(0,0,10);
-    arc(-10,0,20,20, PI+QUARTER_PI, TWO_PI-QUARTER_PI);
-    arc(10,0,20,20, QUARTER_PI,PI-QUARTER_PI);
-    pop();
-    
-    s.r+=random(-5,5);
-    
-    s.theta+= 0.05;
+    s.r += random(-1,1);
+    s.theta += 0.05;
+  }
+  
+  push();
+  translate(s.x,s.y);
+  rotate(s.theta);
+  fill(255);
+  noStroke();
+  circle(0,0,10);
+  arc(-10,0,20,20,PI+QUARTER_PI, TWO_PI-QUARTER_PI);
+  arc(10,0,20,20,QUARTER_PI,PI-QUARTER_PI);
+  pop();
+
+}
+}
+
+function keyPressed() {
+  if (key=== 'c'|| key==='c'){
+    mouseTrail=[];
+  } else if (key=== ''){
+    resetSquares();
+  } else if (key=== 'n'|| key === 'N'){
+    resetSquares();
+  } else if (key=== 'f'|| key==='F'){
+    frozen= !frozen;
+  }
+}
+
+function resetSquares(){
+  squares=[];
+  for(let i=0; i< maxSquares; i++){
+    squares.push({
+    x: mouseX,
+    y: mouseY,
+    r: random(50,150),
+    theta: random(TWO_PI),
+    });
   }
 }
